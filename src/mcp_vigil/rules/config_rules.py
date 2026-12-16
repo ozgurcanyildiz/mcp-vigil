@@ -138,7 +138,9 @@ def check_secrets(spec: ServerSpec) -> Iterator[Finding]:
                 )
 
 
-def _first_positional(args: tuple[str, ...], value_flags: set[str] = frozenset()) -> tuple[int, str] | None:
+def _first_positional(
+    args: tuple[str, ...], value_flags: frozenset[str] | set[str] = frozenset()
+) -> tuple[int, str] | None:
     skip = False
     for i, a in enumerate(args):
         if skip:
@@ -168,7 +170,7 @@ def _pypi_pinned(pkg: str) -> bool:
         # git+https://host/repo@<tag or commit>
         return "@" in pkg.rsplit("/", 1)[-1]
     match = re.search(r"(==|@)\s*([\w.\-]+)", pkg)
-    return bool(match) and match.group(2) not in {"latest", "main", "master"}
+    return match is not None and match.group(2) not in {"latest", "main", "master"}
 
 
 def check_unpinned(spec: ServerSpec) -> Iterator[Finding]:

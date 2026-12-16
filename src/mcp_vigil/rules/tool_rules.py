@@ -130,7 +130,7 @@ def check_invisible(inv: Inventory, fields: list[TextField]) -> Iterator[Finding
             continue
         found = sorted({ord(c) for c in f.text if ord(c) in INVISIBLE or ord(c) in BIDI})
         if found:
-            names = ", ".join(INVISIBLE.get(cp) or unicodedata.name(chr(cp), f"U+{cp:04X}") for cp in found[:4])
+            names = ", ".join(str(INVISIBLE.get(cp) or unicodedata.name(chr(cp), f"U+{cp:04X}")) for cp in found[:4])
             sev = Severity.HIGH if any(cp in BIDI for cp in found) else Severity.MEDIUM
             yield _f(
                 inv,
