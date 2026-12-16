@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .config_rules import run_config_rules
+from .flows import check_trifecta
 from .pinning import compare as compare_lock
 from .tool_rules import run_tool_rules
 
@@ -23,7 +24,8 @@ RULES: dict[str, str] = {
     "V301": "Definition changed since pinned (rug pull)",
     "V302": "Tool added or removed since pinned",
     "V303": "Server not pinned yet",
+    "V401": "Lethal trifecta across servers (exfiltration path)",
     "V900": "Server could not be inspected",
 }
 
-__all__ = ["RULES", "compare_lock", "run_config_rules", "run_tool_rules"]
+__all__ = ["RULES", "check_trifecta", "compare_lock", "run_config_rules", "run_tool_rules"]

@@ -124,11 +124,35 @@ repository's *Security → Code scanning* tab. See [`action.yml`](action.yml).
 | <a id="v301"></a>V301 | high | The instructions, a tool or a prompt changed since it was pinned. |
 | <a id="v302"></a>V302 | medium / info | A tool or prompt was added (medium) or removed (info) since pinning. |
 | <a id="v303"></a>V303 | info | The server is not in the lock file yet. |
+| <a id="v401"></a>V401 | high | The **lethal trifecta** across all scanned servers: some tool reads content others control, some tool reads private data, and some tool can send data out. See below. |
 | <a id="v900"></a>V900 | low | The server could not be started or reached; the static checks still ran. |
 
 Every field the model can see is checked: server instructions; tool names, titles and
 descriptions; nested JSON-schema property names, descriptions, enums and defaults; and
 prompt and resource descriptions.
+
+### V401: the lethal trifecta
+
+Most of the rules above look for a malicious server. V401 looks for a dangerous *combination* of
+honest ones. An agent that can
+
+1. read content an attacker controls (web pages, issues, incoming email),
+2. read the user's private data (files, a database, a private repository), and
+3. send data somewhere (email, a chat message, a new issue, any URL it requests)
+
+can be steered by text planted in (1) to read (2) and leak it through (3). This is how the 2025
+GitHub MCP exploit worked: a public issue told the agent to copy private repository contents into
+a public pull request. No single tool was poisoned.
+
+mcp-vigil classifies every tool by name, description, parameters (`url`, `to`, `channel`, …) and
+annotations (`readOnlyHint`, `openWorldHint`), and reports V401 with the tools that supply each
+ingredient. The classifier errs on the side of reporting. The fix is architectural: split the servers
+across agents, require confirmation for the sending tools, or run them behind
+[mcp-gateway](https://github.com/ozgurcanyildiz/mcp-gateway) with flow control, which blocks the
+sending tools once untrusted content has entered the conversation.
+
+The bundled `mail_server.py` example is honest and still triggers V401 on its own: it reads an
+inbox and sends email.
 
 ## How it works
 

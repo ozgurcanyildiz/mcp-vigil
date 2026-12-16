@@ -449,6 +449,9 @@ def run_tool_rules(inventories: list[Inventory]) -> list[Finding]:
         findings += check_capabilities(inv)
         findings += check_payloads(inv, fields)
     findings += check_shadowing(live)
+    from .flows import check_trifecta  # local import: flows imports models only, but keep load order simple
+
+    findings += check_trifecta(live)
     return findings
 
 

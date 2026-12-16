@@ -58,6 +58,7 @@ class ToolInfo:
     title: str | None = None
     read_only: bool | None = None
     destructive: bool | None = None
+    open_world: bool | None = None
 
 
 @dataclass

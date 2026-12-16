@@ -66,6 +66,7 @@ async def inspect_server(spec: ServerSpec, timeout: float = 20.0, target: Any = 
                                 input_schema=dict(t.input_schema or {}),
                                 read_only=ann.read_only_hint if ann else None,
                                 destructive=ann.destructive_hint if ann else None,
+                                open_world=ann.open_world_hint if ann else None,
                             )
                         )
                 if caps.prompts is not None:
