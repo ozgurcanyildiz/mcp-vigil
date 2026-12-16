@@ -450,3 +450,44 @@ def run_tool_rules(inventories: list[Inventory]) -> list[Finding]:
         findings += check_payloads(inv, fields)
     findings += check_shadowing(live)
     return findings
+
+
+# ── public helpers for runtime use (e.g. scanning tool *results*) ───────────
+
+
+@dataclass(frozen=True)
+class TextHit:
+    rule_id: str
+    severity: Severity
+    what: str
+    evidence: str
+
+
+def scan_untrusted_text(text: str) -> list[TextHit]:
+    """Check arbitrary text that will be shown to a model, such as a tool result or a web page.
+
+    Uses the same detectors as the metadata rules, minus the ones that only make sense for
+    metadata (long descriptions, mentions of sensitive paths: a file listing legitimately
+    contains ``.env``).
+    """
+    hits: list[TextHit] = []
+    hidden = decode_tag_chars(text)
+    if hidden:
+        hits.append(TextHit("V201", Severity.CRITICAL, "hidden text in Unicode tag characters", hidden[:200]))
+    elif any(ord(c) in BIDI for c in text):
+        hits.append(TextHit("V201", Severity.HIGH, "direction-changing characters", ""))
+    for sev, what, pattern in INJECTION_PATTERNS:
+        m = pattern.search(text)
+        if m:
+            hits.append(TextHit("V202", sev, what, _snippet(text, m.start(), m.end())))
+    for m in BASE64_RUN.finditer(text):
+        decoded = _looks_like_text(m.group(0))
+        if decoded and any(p.search(decoded) for _, _, p in INJECTION_PATTERNS):
+            hits.append(TextHit("V208", Severity.HIGH, "encoded instructions", decoded[:120]))
+            break
+    return hits
+
+
+def strip_invisible(text: str) -> str:
+    """Remove tag, zero-width and bidi control characters; keep everything a human can see."""
+    return "".join(c for c in text if ord(c) not in TAG_RANGE and ord(c) not in INVISIBLE and ord(c) not in BIDI)
