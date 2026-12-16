@@ -37,7 +37,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
       with:
         python-version: "3.12"
     - name: Install mcp-vigil
@@ -63,13 +63,16 @@ runs:
         exit 0
     - name: Upload SARIF
       if: inputs.upload-sarif == 'true'
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
       with:
         sarif_file: mcp-vigil.sarif
         category: mcp-vigil
     - name: Fail on findings
       if: steps.scan.outputs.status != '0'
       shell: bash
+      env:
+        VIGIL_FAIL_ON: ${{ inputs.fail-on }}
+        VIGIL_STATUS: ${{ steps.scan.outputs.status }}
       run: |
-        echo "::error::mcp-vigil found issues at or above '${{ inputs.fail-on }}'. See the code scanning tab."
-        exit ${{ steps.scan.outputs.status }}
+        echo "::error::mcp-vigil found issues at or above '${VIGIL_FAIL_ON}'. See the code scanning tab."
+        exit "${VIGIL_STATUS}"

@@ -20,8 +20,8 @@ jobs:
           - os: macos-latest
             python: "3.13"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e '.[dev]'
@@ -32,8 +32,8 @@ jobs:
     # Scans the deliberately poisoned example server and keeps the SARIF report as an artifact.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
       - run: pip install -e .
@@ -43,7 +43,7 @@ jobs:
             -f sarif -o demo.sarif --fail-on none
           mcp-vigil scan --stdio "python examples/mail_server.py" --stdio "python examples/poisoned_server.py" \
             --fail-on none --no-color
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: demo-sarif
           path: demo.sarif
