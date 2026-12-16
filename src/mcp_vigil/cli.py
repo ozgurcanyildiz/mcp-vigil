@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument("--url", action="append", default=[], help="inspect one Streamable HTTP server (implies --connect)")
     s.add_argument("--server", action="append", default=[], metavar="NAME", help="only scan servers with this name")
-    s.add_argument("-f", "--format", choices=("text", "json", "sarif"), default="text")
+    s.add_argument("-f", "--format", choices=("text", "json", "sarif", "html"), default="text")
     s.add_argument("-o", "--output", type=Path, help="write the report to a file instead of stdout")
     s.add_argument("--min-severity", default="low", help="hide findings below this level (default: low)")
     s.add_argument(
@@ -155,6 +155,10 @@ def run_scan(args: argparse.Namespace) -> int:
         text = render_json(shown, inventories)
     elif args.format == "sarif":
         text = render_sarif(shown)
+    elif args.format == "html":
+        from .html_report import render_html
+
+        text = render_html(shown, inventories, len(specs))
     else:
         text = None
 

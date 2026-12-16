@@ -77,7 +77,12 @@ mcp-vigil scan --connect --lock mcp-vigil.lock.json
 
 # CI: SARIF for GitHub code scanning; exit 1 on high or worse
 mcp-vigil scan .mcp.json --connect -f sarif -o mcp-vigil.sarif --fail-on high
+
+# A self-contained HTML report to attach to a ticket or send to a colleague
+mcp-vigil scan --connect -f html -o report.html
 ```
+
+![HTML report for the example servers](docs/example-report.jpg)
 
 > `--connect` **runs the commands in your config**, exactly as your MCP client would. Scan
 > servers you don't trust inside a container or a throwaway VM. Without `--connect`, only the
@@ -150,6 +155,14 @@ controls. They catch the published attack patterns and the lazy variants of them
 determined attacker can phrase instructions that no pattern list anticipates. Treat a clean
 result as "nothing obvious found", read the descriptions of servers you depend on, and use
 lock files so that a server can't change after you've reviewed it.
+
+## Related projects
+
+- [mcp-gateway](https://github.com/ozgurcanyildiz/mcp-gateway) uses these rules at runtime: it sits
+  between the client and its servers, quarantines tools that fail them, and scans every tool *result*
+  for indirect prompt injection with `scan_untrusted_text`.
+- [homelab-mcp](https://github.com/ozgurcanyildiz/homelab-mcp) is an MCP server built to pass them;
+  its CI runs mcp-vigil against its own tool surface.
 
 ## Development
 
