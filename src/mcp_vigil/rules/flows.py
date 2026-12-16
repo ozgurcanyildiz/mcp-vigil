@@ -72,6 +72,25 @@ DESCRIPTION_RULES: dict[Capability, re.Pattern[str]] = {
     ),
 }
 
+SEND_VERBS = {
+    "send",
+    "post",
+    "reply",
+    "forward",
+    "publish",
+    "upload",
+    "share",
+    "tweet",
+    "notify",
+    "invite",
+    "dm",
+    "comment",
+    "email",
+    "mail",
+    "message",
+    "submit",
+    "push",
+}
 URL_PARAM = re.compile(r"^(url|uri|href|endpoint|link|webhook(_url)?)$", re.I)
 RECIPIENT_PARAM = re.compile(r"^(to|recipients?|cc|bcc|email|address|channel|chat_id|user|webhook)$", re.I)
 
@@ -115,6 +134,16 @@ def classify(tool: ToolInfo, server: str = "") -> Classified:
         out.capabilities.setdefault(Capability.EXTERNAL_SEND, "takes a URL (data can leave in the request)")
     if any(RECIPIENT_PARAM.match(p) for p in params) and not tool.read_only:
         out.capabilities.setdefault(Capability.EXTERNAL_SEND, "takes a recipient")
+
+    # A tool named for sending ("send_email", "post_message") returns a receipt, not content: the nouns
+    # in its name say where data goes, not what it reads.
+    first = words.split(" ", 1)[0] if words else ""
+    if first in SEND_VERBS and not tool.read_only:
+        for cap in (Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA):
+            reason = out.capabilities.get(cap, "")
+            if reason.startswith("name") or reason == "annotated openWorldHint":
+                del out.capabilities[cap]
+        out.capabilities.setdefault(Capability.EXTERNAL_SEND, f"name '{tool.name}'")
 
     # A read-only tool cannot send by definition of the annotation, except through a URL it requests.
     send_reason = out.capabilities.get(Capability.EXTERNAL_SEND)

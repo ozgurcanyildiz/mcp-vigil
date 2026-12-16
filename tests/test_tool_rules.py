@@ -216,3 +216,12 @@ def test_trifecta_ignores_read_only_tools_for_sending():
 
     lister = tool("list_messages", "List messages in a channel.", read_only=True)
     assert Capability.EXTERNAL_SEND not in classify(lister).capabilities
+
+
+def test_send_tools_do_not_count_as_readers():
+    from mcp_vigil.rules.flows import Capability, classify
+
+    send = tool(
+        "send_email", "Send an email.", {"type": "object", "properties": {"to": {}, "body": {}}}, open_world=True
+    )
+    assert set(classify(send).capabilities) == {Capability.EXTERNAL_SEND}
