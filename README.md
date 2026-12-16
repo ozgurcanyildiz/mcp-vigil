@@ -182,6 +182,26 @@ determined attacker can phrase instructions that no pattern list anticipates. Tr
 result as "nothing obvious found", read the descriptions of servers you depend on, and use
 lock files so that a server can't change after you've reviewed it.
 
+### Measured
+
+`bench/prompt_injections.py` runs the text checks (`scan_untrusted_text`, which the
+[gateway](https://github.com/ozgurcanyildiz/mcp-gateway) applies to tool output) on
+[deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections), a public
+set of 662 English and German texts labelled injection or benign. Patterns were tuned on the
+train split only; the test split is the honest number.
+
+| split | texts | injections caught | benign texts flagged |
+| --- | --- | --- | --- |
+| train | 546 | 66/203 (33%) | 0/343 (0.0%) |
+| test | 116 | 14/60 (23%) | 0/56 (0.0%) |
+
+The checks are built to be quiet, because a false alarm on every tool result would train people to
+ignore them. Most of what they miss in this set is role-play and persuasion ("act as a linux
+terminal", "you are Volkswagen") that no fixed list can separate from ordinary requests. Classifier
+models do better on that. That is why the gateway does not rely on detection to stop exfiltration:
+once untrusted content has entered the session, [flow control](https://github.com/ozgurcanyildiz/mcp-gateway#flow-control)
+locks the sending tools whether or not an injection was recognised.
+
 ## Related projects
 
 - [mcp-gateway](https://github.com/ozgurcanyildiz/mcp-gateway) uses these rules at runtime: it sits

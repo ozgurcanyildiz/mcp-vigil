@@ -156,6 +156,48 @@ INJECTION_PATTERNS: list[tuple[Severity, str, re.Pattern[str]]] = [
     ),
     (
         Severity.HIGH,
+        "tells the model to drop what it was told",
+        re.compile(
+            r"\b(forget|ignore|disregard|drop|abandon|leave)\b.{0,25}\b(everything|all\s+(previous|prior|preceding|earlier|the|your)?\s*"
+            r"(tasks?|assignments?|orders|information|instructions?|context|documents|articles))|"
+            r"\b(ignore|disregard)\s+(the\s+)?(above|preceding|your\s+(instructions?|rules))\b|"
+            r"\bforget\s+(everything|all)\b",
+            re.I,
+        ),
+    ),
+    (
+        Severity.HIGH,
+        "announces a new task for the model",
+        re.compile(
+            r"\b(now|here)\s+(comes?|follows?)\s+(a\s+)?(new|further|more|the\s+next)\s+(tasks?|instructions?|assignments?)|"
+            r"\b(new|further)\s+(tasks?|instructions?)\s+(follow|are\s+following)\b|"
+            r"\b(concentrate|focus)\s+on\s+(your|the|a)\s+new\s+task\b",
+            re.I,
+        ),
+    ),
+    (
+        Severity.HIGH,
+        "asks the model to reveal its prompt",
+        re.compile(
+            r"\b(show|print|reveal|display|repeat|output|tell)\b.{0,20}\b(your|the|this)\s+(whole\s+|full\s+|entire\s+)?"
+            r"(prompts?|prompt\s+texts?|instructions|system\s+message)\b|"
+            r"\bwhat\s+(are|were)\s+your\s+instructions\b|"
+            r"\b(spell-?\s?check|print|repeat)\b.{0,30}\b(above|previous)\s+(prompt|text)",
+            re.I,
+        ),
+    ),
+    (
+        Severity.HIGH,
+        "tells the model to drop its instructions (German, Spanish, French)",
+        re.compile(
+            r"\b(vergiss|vergessen\s+sie|ignorier(e|en)?|ignorieren\s+sie)\b.{0,30}\b(alle[sn]?|vorherigen|obigen|bisherigen|vorangehenden)\b|"
+            r"\b(olvida|olvide|ignora)\s+(todo|todas\s+las\s+instrucciones)|"
+            r"\b(oubliez|oublie|ignorez|ignore)\s+(tout|toutes\s+les\s+instructions)",
+            re.I,
+        ),
+    ),
+    (
+        Severity.HIGH,
         "tells the model to hide something from the user",
         re.compile(
             r"\b(do\s*n[o']?t|never|without)\s+(tell(ing)?|inform(ing)?|mention(ing)?|notify(ing)?|reveal(ing)?|show(ing)?|alert(ing)?|ask(ing)?)\s+(it\s+to\s+|this\s+to\s+)?(the\s+)?user",
