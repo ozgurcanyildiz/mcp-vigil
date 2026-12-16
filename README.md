@@ -1,5 +1,7 @@
 # mcp-vigil
 
+[![ci](https://github.com/ozgurcanyildiz/mcp-vigil/actions/workflows/ci.yml/badge.svg)](https://github.com/ozgurcanyildiz/mcp-vigil/actions/workflows/ci.yml) [![action](https://github.com/ozgurcanyildiz/mcp-vigil/actions/workflows/action.yml/badge.svg)](https://github.com/ozgurcanyildiz/mcp-vigil/actions/workflows/action.yml) ![license](https://img.shields.io/badge/license-MIT-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
+
 **A security scanner for [Model Context Protocol](https://modelcontextprotocol.io) servers.**
 It reads the MCP configs of Claude, Cursor and VS Code, connects to each server, and checks
 everything the server tells the model for tool poisoning, hidden Unicode, tool shadowing and

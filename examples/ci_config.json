@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "calculator": { "command": "python", "args": ["examples/poisoned_server.py"] },
+    "mail": { "command": "python", "args": ["examples/mail_server.py"] }
+  }
+}
