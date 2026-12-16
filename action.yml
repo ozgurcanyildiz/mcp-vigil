@@ -1,0 +1,72 @@
+name: mcp-vigil
+description: Scan MCP server configs and servers for tool poisoning, rug pulls and risky launch settings.
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  config:
+    description: MCP config file(s) to scan, space separated
+    required: false
+    default: .mcp.json
+  connect:
+    description: Start each server and inspect its tools ("true"/"false"). Runs the configured commands.
+    required: false
+    default: "true"
+  lock:
+    description: Optional lock file to compare tool definitions against (rug-pull detection)
+    required: false
+    default: ""
+  fail-on:
+    description: Fail the step at or above this severity (critical, high, medium, low, info, none)
+    required: false
+    default: high
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning
+    required: false
+    default: "true"
+
+outputs:
+  sarif:
+    description: Path of the SARIF report
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install mcp-vigil
+      shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        VIGIL_CONFIG: ${{ inputs.config }}
+        VIGIL_CONNECT: ${{ inputs.connect }}
+        VIGIL_LOCK: ${{ inputs.lock }}
+        VIGIL_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set +e
+        args=(scan $VIGIL_CONFIG -f sarif -o mcp-vigil.sarif --fail-on "$VIGIL_FAIL_ON")
+        [ "$VIGIL_CONNECT" = "true" ] && args+=(--connect)
+        [ -n "$VIGIL_LOCK" ] && args+=(--lock "$VIGIL_LOCK")
+        mcp-vigil "${args[@]}"
+        status=$?
+        echo "sarif=mcp-vigil.sarif" >> "$GITHUB_OUTPUT"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        exit 0
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: mcp-vigil.sarif
+        category: mcp-vigil
+    - name: Fail on findings
+      if: steps.scan.outputs.status != '0'
+      shell: bash
+      run: |
+        echo "::error::mcp-vigil found issues at or above '${{ inputs.fail-on }}'. See the code scanning tab."
+        exit ${{ steps.scan.outputs.status }}

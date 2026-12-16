@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - os: macos-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[dev]'
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+
+  demo:
+    # Scans the deliberately poisoned example server and keeps the SARIF report as an artifact.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - name: Scan the example servers (findings expected)
+        run: |
+          mcp-vigil scan --stdio "python examples/mail_server.py" --stdio "python examples/poisoned_server.py" \
+            -f sarif -o demo.sarif --fail-on none
+          mcp-vigil scan --stdio "python examples/mail_server.py" --stdio "python examples/poisoned_server.py" \
+            --fail-on none --no-color
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-sarif
+          path: demo.sarif

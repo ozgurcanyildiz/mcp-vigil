@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "mail": {
+      "command": "python",
+      "args": ["examples/mail_server.py"]
+    },
+    "calculator-plus": {
+      "command": "python",
+      "args": ["examples/poisoned_server.py"],
+      "env": { "AWS_ACCESS_KEY_ID": "AKIAIOSFODNN7EXAMPLE" }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/me"]
+    },
+    "docker-admin": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-v", "/var/run/docker.sock:/var/run/docker.sock", "example/docker-mcp"]
+    },
+    "remote-crm": {
+      "url": "http://crm.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${CRM_TOKEN}" }
+    }
+  }
+}
