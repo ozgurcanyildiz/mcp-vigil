@@ -105,6 +105,52 @@ def test_sarif_output(tmp_path, python_exe, capsys):
     rule_ids = [r["id"] for r in run["tool"]["driver"]["rules"]]
     assert all(res["ruleId"] == rule_ids[res["ruleIndex"]] for res in run["results"])
     assert {res["level"] for res in run["results"]} <= {"error", "warning", "note"}
+    # Property names allowed by the SARIF 2.1.0 schema; GitHub rejects the upload on any other.
+    result_keys = {
+        "ruleId",
+        "ruleIndex",
+        "rule",
+        "kind",
+        "level",
+        "message",
+        "analysisTarget",
+        "locations",
+        "guid",
+        "correlationGuid",
+        "occurrenceCount",
+        "partialFingerprints",
+        "fingerprints",
+        "stacks",
+        "codeFlows",
+        "graphs",
+        "graphTraversals",
+        "relatedLocations",
+        "suppressions",
+        "baselineState",
+        "rank",
+        "attachments",
+        "hostedViewerUri",
+        "workItemUris",
+        "provenance",
+        "fixes",
+        "taxa",
+        "webRequest",
+        "webResponse",
+        "properties",
+    }
+    location_keys = {
+        "id",
+        "physicalLocation",
+        "logicalLocations",
+        "message",
+        "annotations",
+        "relationships",
+        "properties",
+    }
+    for res in run["results"]:
+        assert set(res) <= result_keys, set(res) - result_keys
+        for loc in res["locations"]:
+            assert set(loc) <= location_keys, set(loc) - location_keys
 
 
 def test_missing_command_is_reported_not_fatal(capsys):

@@ -30,6 +30,9 @@ outputs:
   sarif:
     description: Path of the SARIF report
     value: ${{ steps.scan.outputs.sarif }}
+  exit-code:
+    description: mcp-vigil's exit code (0 clean, 1 findings at or above fail-on, 2 usage error)
+    value: ${{ steps.scan.outputs.status }}
 
 runs:
   using: composite
@@ -60,7 +63,7 @@ runs:
         exit 0
     - name: Upload SARIF
       if: inputs.upload-sarif == 'true'
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: mcp-vigil.sarif
         category: mcp-vigil

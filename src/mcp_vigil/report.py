@@ -144,12 +144,16 @@ def render_sarif(findings: list[Finding], base: Path | None = None) -> str:
             "ruleIndex": used.index(f.rule_id),
             "level": SARIF_LEVEL[f.severity],
             "message": {"text": f"[{f.server}] {f.title}: {f.message}" + (f" ({f.evidence})" if f.evidence else "")},
-            "logicalLocations": [{"name": f.location, "fullyQualifiedName": f"{f.server}/{f.location}"}],
             "properties": {"severity": f.severity.label, "server": f.server},
+        }
+        # SARIF puts logicalLocations inside a location object, never directly on the result.
+        location: dict[str, Any] = {
+            "logicalLocations": [{"name": f.location, "fullyQualifiedName": f"{f.server}/{f.location}"}]
         }
         uri = _artifact_uri(f.source, base)
         if uri:
-            result["locations"] = [{"physicalLocation": {"artifactLocation": {"uri": uri}, "region": {"startLine": 1}}}]
+            location["physicalLocation"] = {"artifactLocation": {"uri": uri}, "region": {"startLine": 1}}
+        result["locations"] = [location]
         results.append(result)
     return json.dumps(
         {
