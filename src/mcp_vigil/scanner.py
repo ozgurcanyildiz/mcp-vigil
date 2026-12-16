@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager
 from typing import Any, TypeVar
 
 import anyio
@@ -28,9 +29,22 @@ async def _paged(fetch: Callable[[str | None], Awaitable[Any]], attr: str) -> li
     return items
 
 
+@asynccontextmanager
+async def _http_with_headers(url: str, headers: dict[str, str]):
+    from mcp.client.streamable_http import streamable_http_client
+    from mcp.shared._httpx_utils import create_mcp_http_client
+
+    async with (
+        create_mcp_http_client(headers=headers) as http,
+        streamable_http_client(url, http_client=http) as streams,
+    ):
+        yield streams
+
+
 def _connection_target(spec: ServerSpec) -> Any:
     if spec.url:
-        return spec.url
+        # Remote servers usually need their auth header; without it every scan would fail with 401.
+        return _http_with_headers(spec.url, dict(spec.headers)) if spec.headers else spec.url
     params = StdioServerParameters(
         command=spec.command or "",
         args=list(spec.args),

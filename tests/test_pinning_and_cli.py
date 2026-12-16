@@ -168,3 +168,15 @@ def test_no_servers_is_an_error(tmp_path, capsys):
 def test_rules_command(capsys):
     code, out, _ = run_cli(["rules"], capsys)
     assert code == 0 and "V301" in out
+
+
+def test_remote_targets_carry_configured_headers():
+    from mcp_vigil.models import ServerSpec
+    from mcp_vigil.scanner import _connection_target
+
+    plain = _connection_target(ServerSpec(name="a", source="t", url="https://x.example/mcp"))
+    assert plain == "https://x.example/mcp"
+    authed = _connection_target(
+        ServerSpec(name="b", source="t", url="https://x.example/mcp", headers={"Authorization": "Bearer t"})
+    )
+    assert hasattr(authed, "__aenter__")
